@@ -1,6 +1,10 @@
-import Commands as com, time, PyExplorer
-pyclear = True
+
+import Commands as com, time, PyExplorer 
 from PyExplorer import system
+import time
+
+pyclear = True
+
 com.init(system)
 print(f"PyCLEAR V.1.0 {system}; Write 'help' for programs list.") # Welcome messages
 

@@ -1,9 +1,9 @@
 print("PyCLEAR V0.2 win; Write 'help' for programs list.") # Приветствие
-import os
+import os, time
 import getpass
 username = getpass.getuser()
 config_path = f"C:/Users/{username}/Documents/PyCLEAR/config/config.txt"
-
+time.sleep(3)
 # Try loading saved path
 if os.path.exists(config_path):
     with open(config_path, 'r', encoding='utf-8') as cfg:

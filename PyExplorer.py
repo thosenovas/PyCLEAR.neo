@@ -1,6 +1,9 @@
 from prompt_toolkit.completion import Completer, Completion
 from prompt_toolkit.validation import Validator, ValidationError
-import questionary, os, platform, psutil
+import time
+
+import time, os, platform, questionary, psutil
+
 """system check"""
 system = platform.system().lower()
 if system == 'windows':

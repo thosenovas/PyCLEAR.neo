@@ -1,10 +1,12 @@
+
 try:
-    import questionary, os, platform, json, time, PyExplorer as pyex
+    import sys 
+    sys.path.append("libs")
+    import questionary, PyExplorer as pyex, json, time, os
 except Exception as e:
-    print('There was a problem with import libraries. Try install questionary')
-    print('& psutil. Exiting in 3 sec...')
-    print()
-    print(e)
+    print('There was a problem with importing libraries.')
+    print('Exiting in 3 sec...')
+    print("Error message: ", e)
     time.sleep(3)
     pass
 system = '' # default inputs
@@ -19,6 +21,7 @@ try:
     for path in paths:
         if os.path.isdir(path) == True: #Finds your path
             config_path = path+'/PyCLEAR/config/'+'config.json'
+            
             with open(config_path, "r") as file:
                 config = json.load(file)
         else:
