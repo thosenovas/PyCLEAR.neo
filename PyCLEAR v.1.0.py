@@ -1,7 +1,6 @@
 
-import Commands as com, time, PyExplorer 
+import Commands as com, time 
 from PyExplorer import system
-import time
 
 pyclear = True
 

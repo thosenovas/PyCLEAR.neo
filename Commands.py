@@ -24,8 +24,6 @@ try:
             
             with open(config_path, "r") as file:
                 config = json.load(file)
-        else:
-            pass
 except Exception as e:
     print('Unable to search your paths.')
     print(e)
