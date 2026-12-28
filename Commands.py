@@ -9,6 +9,7 @@ sys.path.append("libs")
 import questionary
 import PyExplorer as pyex
 
+defs = ["chdir", "pyclear", "save", "read", "config", "help"] # a list of avaliable defs
 
 system = ''
 notation = ''
