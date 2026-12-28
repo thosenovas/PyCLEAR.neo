@@ -1,79 +1,46 @@
 
-try:
-    import sys 
-    sys.path.append("libs")
-    import questionary, PyExplorer as pyex, json, time, os
-except Exception as e:
-    print('There was a problem with importing libraries.')
-    print('Exiting in 3 sec...')
-    print("Error message: ", e)
-    time.sleep(3)
-    pass
-system = '' # default inputs
-username = os.getlogin()
+import sys
+import json
+import time
+import os
+from pathlib import Path
+
+sys.path.append("libs")
+import questionary
+import PyExplorer as pyex
+
+
+system = ''
+notation = ''
+username = os.environ.get("USERNAME") or os.environ.get("USER") or "user"
 
 """Config"""
-public_path = "C:/Users/Public/Documents"
-win_path = f"C:/Users/{username}/Documents"
-linux_path = f"/home/{username}/Documents"
-paths = [win_path, linux_path, public_path]
-try:
-    for path in paths:
-        if os.path.isdir(path) == True: #Finds your path
-            config_path = path+'/PyCLEAR/config/'+'config.json'
-            
-            with open(config_path, "r") as file:
-                config = json.load(file)
-except Exception as e:
-    print('Unable to search your paths.')
-    print(e)
-    config_path = None
-if config_path == None:
-    pass #доделаем
+config_dir = Path.home() / "Documents" / "PyCLEAR" / "config"
+config_file = config_dir / "config.json"
+config_path = str(config_file)
+settings = {"save_path": str(Path.home() / "Documents" / "PyCLEAR")}
 
-def folder_create(path): # Also creates json btw
-    config = { # Blank config
-    }
-    folder_name = path
-    os.makedirs(folder_name, exist_ok=True)
-    with open(f"{config_path + "config.json"}", "w") as file:
-        json.dump(config, file, indent=4) #config is a file with paths
+
+def writeconfig():
+    config_dir.mkdir(parents=True, exist_ok=True)
+    config_file.write_text(json.dumps(settings, ensure_ascii=False, indent=4), encoding="utf-8")
+
 
 def init(system):
-    global config_path
-    if config_path == '':
-        answer = questionary.rawselect(
-        "Do you want to use configs to save your paths?",
-        choices=["Yes", "No (require setting path every time)"],
-        ).ask()
-
-        if answer == 'Yes':
-
-            if os.path.isdir(win_path): # Windows path
-                config_path = win_path+'/PyCLEAR/config/'
-                folder_create(config_path)
-                print('Saved PyCLEAR config to Documents')
-
-            elif os.path.isdir(linux_path): # Linux path
-                config_path = linux_path+'/PyCLEAR/config/'
-                folder_create(config_path)
-                print('Saved PyCLEAR config to Documents')
-
-            else:
-                print("There is a problems with your user folder. Using public...") # Path not found
-                path = 'C:/Users/Public/Documents'
-                if os.path.isdir(path):
-                    config_path = path+'/PyCLEAR/config/'
-                    folder_create(config_path)
-                    print(f"Your current config path - {config_path}")
-                else:
-                    print('Program cannot find your public path.')
-        else:
-            pass
-        return config_path
-
-
-#config_path = init(system)
+    config_dir.mkdir(parents=True, exist_ok=True)
+    if config_file.is_file():
+        try:
+            loaded = json.loads(config_file.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                settings.update(loaded)
+        except (json.JSONDecodeError, OSError) as error:
+            print(f"Config could not be loaded; defaults will be used: {error}")
+    save_path = settings.get("save_path")
+    if not isinstance(save_path, str) or not save_path.strip() or not os.path.isdir(save_path):
+        settings["save_path"] = str(Path.home() / "Documents" / "PyCLEAR")
+    os.makedirs(settings["save_path"], exist_ok=True)
+    writeconfig()
+    return settings
 
 
 """End"""
@@ -81,6 +48,7 @@ def init(system):
 """Commands"""
 
 def pyclear():
+    global notation
     reset_option = ''
     notation = '' # default inputs
     notation_quit = True
@@ -127,25 +95,57 @@ def pyclear():
 
 def chdir():
     answer = questionary.rawselect(
-    "Do you want to change default save folder?",
-    choices=["Yes", "No"],
-    ).ask().lower()
-    if answer == 'yes':
+        "Do you want to change default save folder?",
+        choices=["Yes", "No"],
+    ).ask()
+    if answer == "Yes":
         answer = pyex.ask_folder_path()
-        print(f'You choose "{answer}"')
-        config['save_path'] = answer
-        writeconfig()
-    else:
-        pass
+        if answer:
+            settings["save_path"] = answer
+            writeconfig()
+            print(f'Save folder set to "{answer}"')
 
-def writeconfig():
-    with open(f'{config_path}', 'w', encoding='utf-8') as file:
-        json.dump(config, file, ensure_ascii=False, indent=4)
-    
+def save():
+    if not notation:
+        print("There is no text to save.")
+        return
+    filename = input("Enter filename (without .txt): ").strip()
+    if not filename:
+        print("Filename cannot be empty.")
+        return
+    path = Path(settings["save_path"]) / f"{filename}.txt"
+    try:
+        path.write_text(notation, encoding="utf-8")
+        print(f"Saved to {path}")
+    except OSError as error:
+        print(f"Could not save file: {error}")
+
+
+def read():
+    filename = input("Enter filename (without .txt): ").strip()
+    if not filename:
+        print("Filename cannot be empty.")
+        return
+    path = Path(settings["save_path"]) / f"{filename}.txt"
+    try:
+        global notation
+        notation = path.read_text(encoding="utf-8")
+        print(notation)
+    except OSError as error:
+        print(f"Could not read file: {error}")
+
+
+def config():
+    print(f"Config file: {config_file}")
+    print(f"Save folder: {settings.get('save_path', '(not set)')}")
+
+
 def help():
     print('\n This program was created by ForceNova. The main function is editing text into caps, queen-like text, and no-caps text.')
     print('\n List of commands: \n')
     print('chdir // Changes save folder')
     print('help // List of available programs')
     print('pyclear // Enters PyCLEAR session')
-    print('config // shows your PyCLEAR status and saved paths')
+    print('save // Save current text')
+    print('read // Read a text file')
+    print('config // Shows config file and saved folder')
