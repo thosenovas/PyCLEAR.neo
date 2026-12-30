@@ -56,40 +56,42 @@ def pyclear():
     paragraphing = True # toogles writing mode
     print("PyCLEAR session // For stoping paragraphing write '!q'")
 
-    if notation == '': # checks first input
-        notation = input()
+    while True:
+        if notation == '': # checks first input
+            notation = input()
 
-    if notation == '!q': # if it's blank, you're skipping 'anything special' page
-        paragraphing == False
-        notation_quit = False   
-        special_commands = ''
-        notation = ''
+        if notation == '!q': # if it's blank, you're skipping 'anything special' page
+            notation_quit = False   
+            special_commands = ''
+            notation = ''
+            break
 
-    else:
-        while paragraphing == True: # works while you will not write !q
-            notation_1 = input()                     
-            if notation_1 == '!q': # stops cycle                                 
-                paragraphing = False
-            else:                                                           
-                notation = notation + '\n' + notation_1                    
-    if notation_quit == True:
-        special_commands = input('Anything special? Write +/- \n')
-    if special_commands == '-':
-        print(notation)
-    elif special_commands == '':
-        print('')
-    elif special_commands == "+":
-        try:
-            special = input("Enter a command (e.g., .title(), .upper(), .lower()) \n ")
-            notation = eval(f"notation{special}")
+        else:
+            while paragraphing == True: # works while you will not write !q
+                notation_1 = input()                     
+                if notation_1 == '!q': # stops cycle                                 
+                    break
+                else:                                                           
+                    notation = notation + '\n' + notation_1                    
+        if notation_quit == True:
+            special_commands = input('Anything special? Write +/- \n')
+        if special_commands == '-':
             print(notation)
-        except Exception as error:
-            print("Something went wrong while processing your command:")
-            print(f"Error: {error}")
-            print("Please try again. Write 'printerror' to continue from last action")
-    else:
-        print("You've made a mistake.  Please, write '+' or '-'. Telling you your input")
-        print(notation)   
+        elif special_commands == '':
+            print('')
+        elif special_commands == "+":
+            try:
+                special = input("Enter a command (e.g., .title(), .upper(), .lower()) \n ")
+                notation = eval(f"notation{special}")
+                print(notation)
+            except Exception as error:
+                print("Something went wrong while processing your command:")
+                print(f"Error: {error}")
+                print("Please try again. Write 'printerror' to continue from last action")
+        else:
+            print("You've made a mistake.  Please, write '+' or '-'. Telling you your input")
+            print(notation)   
+        break
     paragraphing = True
     notation_quit = True
     print("Command complete. If you don't like your input, use 'printerror' To save file use 'save'")
